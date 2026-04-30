@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Echo Surgeon</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Background elements (optional glowing orbs) -->
+        <div class="bg-glow bg-glow-1"></div>
+        <div class="bg-glow bg-glow-2"></div>
+        
+        <canvas id="gameCanvas"></canvas>
+        
+        <div id="ui-layer">
+            <div id="top-bar">
+                <div class="timer-container">
+                    <div id="timer-bar"></div>
+                </div>
+                <div id="timer-text">10.0</div>
+            </div>
+            
+            <div id="info-panel">
+                <div class="info-item">
+                    <span class="label">PULSE</span>
+                    <span id="pulse-count" class="value">1</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">BLINK</span>
+                    <span id="blink-status" class="value ready">READY</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">ECHOES</span>
+                    <span id="echo-count" class="value">0</span>
+                </div>
+            </div>
+
+            <!-- Rewind overlay -->
+            <div id="rewind-overlay">
+                <span>REWINDING...</span>
+            </div>
+
+            <!-- Level Complete overlay -->
+            <div id="success-overlay" class="hidden">
+                <h1>LEVEL CLEAR</h1>
+                <p>Echoes Used: <span id="final-echo-count">0</span></p>
+                <button id="next-level-btn">NEXT LEVEL</button>
+            </div>
+            
+            <!-- Restart Button -->
+            <div id="controls-panel">
+                <button id="restart-btn" class="glass-btn">⟲ RESTART</button>
+            </div>
+            
+            <!-- Controls area (invisible, just for receiving touch/mouse events over the canvas) -->
+            <div id="input-area"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/audio.js"></script>
+    <script src="js/input.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/entities.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

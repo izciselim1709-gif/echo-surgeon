@@ -1,0 +1,297 @@
+:root {
+    --bg-color: #1a1b26; /* Deep matte vizon/grey-blue */
+    --accent-blue: #7aa2f7; /* Ice blue */
+    --accent-green: #9ece6a; /* Mint green */
+    --accent-purple: #bb9af7; /* Pale lavender */
+    --glass-bg: rgba(26, 27, 38, 0.4);
+    --glass-border: rgba(122, 162, 247, 0.2);
+    --text-color: #c0caf5;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Outfit', sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-color);
+    touch-action: none; /* Prevent browser handling of gestures */
+}
+
+#game-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: var(--bg-color);
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+/* Ambient glow effects */
+.bg-glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    z-index: 0;
+}
+
+.bg-glow-1 {
+    width: 300px;
+    height: 300px;
+    background: var(--accent-blue);
+    top: -50px;
+    left: -50px;
+}
+
+.bg-glow-2 {
+    width: 400px;
+    height: 400px;
+    background: var(--accent-purple);
+    bottom: -100px;
+    right: -100px;
+}
+
+#gameCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+#ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none; /* Let touches pass through to input-area */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+#input-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: auto; /* Catch all touch/mouse events */
+}
+
+/* UI Elements */
+#top-bar {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 5;
+}
+
+.timer-container {
+    width: 80%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 10px rgba(158, 206, 106, 0.2);
+}
+
+#timer-bar {
+    width: 100%;
+    height: 100%;
+    background: var(--accent-green);
+    border-radius: 10px;
+    transition: width 0.1s linear, background-color 0.3s;
+}
+
+#timer-text {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-color);
+    text-shadow: 0 0 10px var(--accent-blue);
+}
+
+#info-panel {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 30px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--glass-border);
+    z-index: 5;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.info-item .label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: rgba(192, 202, 245, 0.6);
+    margin-bottom: 4px;
+}
+
+.info-item .value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--accent-blue);
+    text-shadow: 0 0 15px var(--accent-blue);
+}
+
+.info-item .value.ready {
+    color: var(--accent-purple);
+    text-shadow: 0 0 15px var(--accent-purple);
+}
+
+.info-item .value.used {
+    color: #555;
+    text-shadow: none;
+    font-size: 1rem;
+}
+
+/* Overlays */
+#rewind-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(187, 154, 247, 0.1);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+#rewind-overlay.active {
+    opacity: 1;
+    animation: rewind-glitch 0.2s infinite alternate;
+}
+
+#rewind-overlay span {
+    font-size: 2rem;
+    letter-spacing: 10px;
+    color: var(--accent-purple);
+    font-weight: 600;
+    text-shadow: 0 0 20px var(--accent-purple);
+}
+
+@keyframes rewind-glitch {
+    0% { transform: translateX(-2px); }
+    100% { transform: translateX(2px); filter: hue-rotate(90deg); }
+}
+
+#success-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(26, 27, 38, 0.8);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 30;
+    pointer-events: auto;
+    transition: opacity 0.5s;
+}
+
+#success-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#success-overlay h1 {
+    font-size: 3rem;
+    color: var(--accent-green);
+    text-shadow: 0 0 30px var(--accent-green);
+    margin-bottom: 10px;
+}
+
+#success-overlay p {
+    font-size: 1.2rem;
+    color: var(--text-color);
+    margin-bottom: 40px;
+}
+
+#next-level-btn {
+    padding: 15px 40px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--bg-color);
+    background: var(--accent-blue);
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(122, 162, 247, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#next-level-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(122, 162, 247, 0.6);
+}
+
+#next-level-btn:active {
+    transform: scale(0.95);
+}
+
+#controls-panel {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25; /* Above canvas, below overlays */
+    pointer-events: auto;
+}
+
+.glass-btn {
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-color);
+    background: rgba(26, 27, 38, 0.6);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.glass-btn:hover {
+    background: rgba(122, 162, 247, 0.3);
+    color: white;
+}
+
+.glass-btn:active {
+    transform: scale(0.95);
+}
